@@ -111,7 +111,7 @@ def main():
         nodes=nodes,
         timeout_min=timeout_min,  # max is 60 * 72
         # Below are cluster dependent parameters
-        slurm_partition="gpuA40x4,gpuA40x4-preempt",
+        slurm_partition="gpuA40x4,gpuA40x4-preempt,gpuA100x4,gpuA100x4-preempt",
         slurm_signal_delay_s=120,
         slurm_account="beez-delta-gpu",
         **kwargs

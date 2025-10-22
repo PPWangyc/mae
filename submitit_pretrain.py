@@ -32,9 +32,10 @@ def parse_args():
 
 def get_shared_folder() -> Path:
     user = os.getenv("USER")
-    if Path("/checkpoint/").is_dir():
-        p = Path(f"/checkpoint/{user}/experiments")
-        p.mkdir(exist_ok=True)
+    p = "/work/hdd/beez/ywang74/Project/mae"
+    if Path(p).is_dir():
+        p = Path(p) / "logs"
+        p.mkdir(parents=True, exist_ok=True)
         return p
     raise RuntimeError("No shared folder available")
 
@@ -110,12 +111,17 @@ def main():
         nodes=nodes,
         timeout_min=timeout_min,  # max is 60 * 72
         # Below are cluster dependent parameters
-        slurm_partition=partition,
+        slurm_partition="gpuA40x4,gpuA40x4-preempt",
         slurm_signal_delay_s=120,
+        slurm_account="beez-delta-gpu",
         **kwargs
     )
 
     executor.update_parameters(name="mae")
+
+    effective_batch_size = args.batch_size * args.accum_iter * args.ngpus * args.nodes
+    print(f"Effective batch size: {effective_batch_size} ({args.batch_size} x {args.accum_iter} x {args.ngpus} x {args.nodes})")
+    assert effective_batch_size == 4096, "Please adjust batch_size and/or accum_iter to get effective batch size of 4096"
 
     args.dist_url = get_init_file().as_uri()
     args.output_dir = args.job_dir

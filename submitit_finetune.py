@@ -110,10 +110,14 @@ def main():
         nodes=nodes,
         timeout_min=timeout_min,
         # Below are cluster dependent parameters
-        slurm_partition=partition,
+        slurm_partition='gpuA40x4,gpuA40x4-preempt',
         slurm_signal_delay_s=120,
         **kwargs
     )
+
+    effective_batch_size = args.batch_size * args.accum_iter * args.ngpus * args.nodes
+    print(f"Effective batch size: {effective_batch_size} ({args.batch_size} x {args.accum_iter} x {args.ngpus} x {args.nodes})")
+    assert effective_batch_size == 4096
 
     executor.update_parameters(name="mae")
 

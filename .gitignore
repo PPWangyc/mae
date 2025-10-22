@@ -1,1 +1,7 @@
 __pycache__/
+*.out
+*.log
+slurm_logs/
+logs/
+checkpoints/
+output_dir

@@ -1,23 +1,38 @@
 # !/bin/bash
 
-IMAGENET_DIR=/vast/work/public/ml-datasets/imagenet
-JOB_DIR=/scratch/yl6624/Project/mae
+IMAGENET_DIR=/work/hdd/bdeu/ywang74/Data/imagenet
+JOB_DIR=/work/hdd/beez/ywang74/Project/mae/slurm_logs
 
-conda activate ijepa
+conda activate mae
 cd ..
 
+# multinode training example (uncomment to use)
 python submitit_pretrain.py \
     --job_dir ${JOB_DIR} \
     --nodes 8 \
-    --use_volta32 \
+    --ngpus 2 \
     --batch_size 64 \
-    --model mae_vit_large_patch16 \
+    --model mae_vit_small_patch16 \
     --norm_pix_loss \
     --mask_ratio 0.75 \
     --epochs 800 \
     --warmup_epochs 40 \
     --blr 1.5e-4 --weight_decay 0.05 \
-    --data_path ${IMAGENET_DIR}
+    --accum_iter 4 \
+    --data_path ${IMAGENET_DIR} \
+    --timeout 2880 
+
+# single node training example (uncomment to use)
+# python main_pretrain.py \
+#     --batch_size 64 \
+#     --model mae_vit_small_patch16 \
+#     --norm_pix_loss \
+#     --mask_ratio 0.75 \
+#     --epochs 800 \
+#     --warmup_epochs 40 \
+#     --blr 1.5e-4 --weight_decay 0.05 \
+#     --accum_iter 4 \
+#     --data_path ${IMAGENET_DIR} 
 
 cd scripts
 conda deactivate
